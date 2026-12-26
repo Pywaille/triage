@@ -85,3 +85,20 @@ L'architecture utilise **2 cartes BeagleBone Black (Element14)** pour séparer l
 2. **Capture & Classification :** dès qu'une pièce est centrée dans la ROI, **BBB #1** détermine le bac cible (`Bac 1`, `Bac 2` ou `Rejet`) et transmet l'ordre à **BBB #2**.
 3. **Planification par délai :** à réception, **BBB #2** programme la fermeture du volet pour `Bac 1` ou `Bac 2` à `t_reception + delai_servo_N` (juste avant l'arrivée de la pièce).
 4. **Déviation :** le volet à 45° reste en position fermée le temps que l'avance du tapis fasse glisser la pièce dans son bac, puis revient en position ouverte. Les pièces non reconnues ou destinées au rejet continuent jusqu'au bout du tapis.
+
+---
+
+## Preuve de concept — Détection de couleur sur PC
+
+Une petite application Flask/OpenCV lit une webcam, affiche son flux et compare la zone centrale à une image de référence du fond vide. L'interface permet de capturer cette référence et le flux dessine un contour autour de l'objet détecté; la couleur est renvoyée seulement si un objet est détecté. L'API REST `GET /api/detection` renvoie `object_present: false` et `color: null` quand la zone est vide; `POST /api/reference` capture le fond vide.
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python app.py
+```
+
+Ouvrir ensuite <http://127.0.0.1:5000>. Place la caméra sans la déplacer, éclaire la zone de façon constante, retire tout objet du rectangle central puis clique **Calibrer le fond vide**. Par défaut, l'application essaie les périphériques vidéo Linux disponibles (`/dev/video*`); pour choisir un index différent, lancer avec `CAMERA_DEVICE=1 python app.py`. Sur Windows, par exemple, utiliser `set CAMERA_DEVICE=0` avant `python app.py`.
+
+Pour lancer les tests : `python -m unittest discover -s tests`.
